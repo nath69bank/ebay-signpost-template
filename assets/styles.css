@@ -604,6 +604,17 @@ ul { list-style: none; }
   height: 100%;
   object-fit: cover;
   opacity: 0.32;
+  transform-origin: 56% 42%;
+  animation: hero-ken-burns 22s ease-in-out infinite alternate;
+}
+
+@keyframes hero-ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo img { animation: none; }
 }
 
 .hero-bg {
@@ -1053,10 +1064,54 @@ ul { list-style: none; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.6s var(--ease), filter 1.1s var(--ease) 0.15s;
 }
 
 .photo-block:hover img { transform: scale(1.05); }
+
+/* premium curtain-wipe reveal + colour bloom-in, shared with bestseller photos below */
+.reveal .photo-block, .reveal .bestseller-photo {
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 1s var(--ease) 0.1s;
+}
+.reveal.visible .photo-block, .reveal.visible .bestseller-photo {
+  clip-path: inset(0 0 0 0%);
+}
+.reveal .photo-block img, .reveal .bestseller-photo img {
+  filter: saturate(0.5) brightness(0.88);
+}
+.reveal.visible .photo-block img, .reveal.visible .bestseller-photo img {
+  filter: saturate(1) brightness(1);
+}
+
+/* diagonal light sweep across food photography on hover */
+.photo-block::after, .bestseller-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,0.4) 50%, transparent 58%);
+  transform: translateX(-140%);
+  transition: transform 0.9s var(--ease);
+  pointer-events: none;
+}
+.photo-block:hover::after,
+.bestseller-card:hover .bestseller-photo::after {
+  transform: translateX(140%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-block, .bestseller-photo,
+  .reveal .photo-block, .reveal .bestseller-photo,
+  .reveal.visible .photo-block, .reveal.visible .bestseller-photo {
+    clip-path: none;
+    transition: none;
+  }
+  .reveal .photo-block img, .reveal .bestseller-photo img,
+  .reveal.visible .photo-block img, .reveal.visible .bestseller-photo img {
+    filter: none;
+  }
+  .photo-block::after, .bestseller-photo::after { display: none; }
+}
 
 .photo-caption {
   position: absolute;
@@ -1373,6 +1428,7 @@ ul { list-style: none; }
   top: 1rem;
   right: 1rem;
   z-index: 2;
+  overflow: hidden;
   background: var(--red);
   color: var(--cream);
   font-size: 0.64rem;
@@ -1428,8 +1484,8 @@ ul { list-style: none; }
 }
 .bestseller-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
 
-.bestseller-photo { aspect-ratio: 4/3; overflow: hidden; background: var(--cream-2); }
-.bestseller-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease); }
+.bestseller-photo { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--cream-2); }
+.bestseller-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease), filter 1.1s var(--ease) 0.15s; }
 .bestseller-card:hover .bestseller-photo img { transform: scale(1.06); }
 
 .bestseller-badge {
@@ -1437,6 +1493,7 @@ ul { list-style: none; }
   top: 0.85rem;
   left: 0.85rem;
   z-index: 2;
+  overflow: hidden;
   background: var(--gold);
   color: var(--maroon);
   font-size: 0.62rem;
@@ -1446,6 +1503,53 @@ ul { list-style: none; }
   padding: 0.35rem 0.7rem;
   border-radius: 100px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* ═══ PREMIUM BADGE / CTA SHINE LOOP ═══ */
+.bestseller-badge::after,
+.menu-card-badge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(255,255,255,0.65), transparent);
+  animation: shine-sweep-loop 3.4s ease-in-out infinite;
+  animation-delay: 1.2s;
+}
+
+.btn-shine-loop {
+  position: relative;
+}
+.btn-shine-loop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: shine-sweep-btn 4.5s ease-in-out infinite;
+  animation-delay: 1.8s;
+  pointer-events: none;
+}
+
+@keyframes shine-sweep-loop {
+  0%, 25% { left: -60%; }
+  55%, 100% { left: 120%; }
+}
+
+@keyframes shine-sweep-btn {
+  0%, 30% { transform: translateX(-130%); }
+  55%, 100% { transform: translateX(130%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bestseller-badge::after,
+  .menu-card-badge::after,
+  .btn-shine-loop::after {
+    animation: none;
+    display: none;
+  }
 }
 
 .bestseller-info { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
@@ -2696,6 +2800,35 @@ footer {
   #surprise-panel { transition: none; }
   .surprise-overlay { transition: none; }
   .surprise-reel.is-spinning { animation: none; }
+}
+
+/* ═══ ADD-TO-BASKET FLY ANIMATION ═══ */
+.fly-to-basket {
+  position: fixed;
+  z-index: 3000;
+  pointer-events: none;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  transition: transform 0.65s cubic-bezier(0.3,0.6,0.3,1), opacity 0.65s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes basket-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.basket-toggle.is-bumped,
+.basket-toggle-mobile.is-bumped {
+  animation: basket-bump 0.45s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fly-to-basket { display: none; }
+  .basket-toggle.is-bumped, .basket-toggle-mobile.is-bumped { animation: none; }
 }
 
 /* ═══ UTILITY ═══ */

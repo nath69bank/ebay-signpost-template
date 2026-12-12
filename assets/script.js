@@ -309,6 +309,48 @@
     return msg;
   };
 
+  function bumpBasketIcon() {
+    document.querySelectorAll('.basket-toggle, .basket-toggle-mobile').forEach(btn => {
+      btn.classList.remove('is-bumped');
+      void btn.offsetWidth;
+      btn.classList.add('is-bumped');
+      setTimeout(() => btn.classList.remove('is-bumped'), 500);
+    });
+  }
+
+  function flyToBasket(sourceEl) {
+    const basketIcon = document.querySelector('.basket-toggle');
+    if (!sourceEl || !basketIcon || prefersReducedMotion) {
+      bumpBasketIcon();
+      return;
+    }
+    const startRect = sourceEl.getBoundingClientRect();
+    const endRect = basketIcon.getBoundingClientRect();
+    const size = 16;
+    const ghost = document.createElement('span');
+    ghost.className = 'fly-to-basket';
+    ghost.style.width = `${size}px`;
+    ghost.style.height = `${size}px`;
+    ghost.style.left = `${startRect.left + startRect.width / 2 - size / 2}px`;
+    ghost.style.top = `${startRect.top + startRect.height / 2 - size / 2}px`;
+    ghost.style.opacity = '1';
+    document.body.appendChild(ghost);
+
+    const cleanup = () => {
+      if (ghost.isConnected) ghost.remove();
+      bumpBasketIcon();
+    };
+    ghost.addEventListener('transitionend', cleanup, { once: true });
+    setTimeout(cleanup, 900);
+
+    requestAnimationFrame(() => {
+      const dx = (endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2);
+      const dy = (endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2);
+      ghost.style.transform = `translate(${dx}px, ${dy}px) scale(0.25)`;
+      ghost.style.opacity = '0.15';
+    });
+  }
+
   function scrollToMenuItem(id) {
     const card = document.querySelector(`.menu-card[data-item-id="${id}"]`);
     if (!card) return;
@@ -405,6 +447,7 @@
       const addBtn = e.target.closest('[data-add-item]');
       if (addBtn) {
         addToBasket(addBtn.dataset.addItem, 1);
+        flyToBasket(addBtn);
         const originalHTML = addBtn.innerHTML;
         addBtn.classList.add('is-added');
         addBtn.innerHTML = `<svg width="14" height="14"><use href="#icon-check"/></svg>Added`;
@@ -717,6 +760,7 @@
       if (id) {
         const qty = extractChatQty(text);
         addToBasket(id, qty);
+        bumpBasketIcon();
         const item = findMenuItem(id);
         return `Added ${qty}x ${item.name} to your basket. Basket total: ${formatGBP(basketTotal())}. Say "checkout" when you're ready, or keep adding.`;
       }

@@ -309,6 +309,14 @@
     return msg;
   };
 
+  function scrollToMenuItem(id) {
+    const card = document.querySelector(`.menu-card[data-item-id="${id}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+    card.classList.add('is-highlighted');
+    setTimeout(() => card.classList.remove('is-highlighted'), 1700);
+  }
+
   function renderBasket() {
     const entries = basketEntries();
     const count = basketCount();
@@ -397,12 +405,12 @@
       const addBtn = e.target.closest('[data-add-item]');
       if (addBtn) {
         addToBasket(addBtn.dataset.addItem, 1);
+        const originalHTML = addBtn.innerHTML;
         addBtn.classList.add('is-added');
-        const original = addBtn.textContent;
         addBtn.innerHTML = `<svg width="14" height="14"><use href="#icon-check"/></svg>Added`;
         setTimeout(() => {
           addBtn.classList.remove('is-added');
-          addBtn.innerHTML = `<svg width="14" height="14"><use href="#icon-basket"/></svg>Add to Basket`;
+          addBtn.innerHTML = originalHTML;
         }, 1400);
         return;
       }
@@ -412,6 +420,18 @@
       if (decBtn) { setQty(decBtn.dataset.qtyDecrease, (basketState[decBtn.dataset.qtyDecrease] || 0) - 1); return; }
       const removeBtn = e.target.closest('[data-remove-item]');
       if (removeBtn) { removeFromBasket(removeBtn.dataset.removeItem); return; }
+      const viewBtn = e.target.closest('[data-view-item]');
+      if (viewBtn) {
+        const surpriseWidget = document.getElementById('surprise-widget');
+        if (surpriseWidget && surpriseWidget.classList.contains('is-open')) {
+          surpriseWidget.classList.remove('is-open');
+          const surprisePanel = document.getElementById('surprise-panel');
+          if (surprisePanel) surprisePanel.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        }
+        scrollToMenuItem(viewBtn.dataset.viewItem);
+        return;
+      }
     });
 
     if (checkoutBtn) {
@@ -428,6 +448,176 @@
         if (notesInput) notesInput.value = '';
       });
     }
+  })();
+
+  /* ─── MENU CATEGORY FILTER CHIPS ─── */
+  (function initMenuFilters() {
+    const chips = document.querySelectorAll('.menu-chip');
+    const cards = document.querySelectorAll('#menu-showcase .menu-card');
+    if (!chips.length || !cards.length) return;
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => { c.classList.remove('is-active'); c.setAttribute('aria-pressed', 'false'); });
+        chip.classList.add('is-active');
+        chip.setAttribute('aria-pressed', 'true');
+        const filter = chip.dataset.filter;
+        cards.forEach(card => {
+          const show = filter === 'all' || card.dataset.category === filter;
+          card.classList.toggle('is-filtered-out', !show);
+        });
+      });
+    });
+  })();
+
+  /* ─── LIVE BIRMINGHAM CLOCK + OPEN/CLOSED STATUS (real opening hours, Europe/London time) ─── */
+  (function initLiveStatus() {
+    const statusEl = document.getElementById('hero-live-status');
+    const clockEl = document.getElementById('live-clock');
+    const badgeEl = document.getElementById('live-open-badge');
+    if (!statusEl || !clockEl || !badgeEl) return;
+
+    const HOURS = {
+      Mon: null,
+      Tue: [16, 21], Wed: [16, 21], Thu: [16, 21],
+      Fri: [12, 23], Sat: [12, 23],
+      Sun: [13, 20],
+    };
+    const DAY_ORDER = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    const formatHour = h => {
+      const period = h >= 12 ? 'PM' : 'AM';
+      let h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+      return `${h12}${period}`;
+    };
+
+    const update = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London', hour12: false, hour: '2-digit', minute: '2-digit', weekday: 'short',
+      }).formatToParts(new Date());
+      const get = type => parts.find(p => p.type === type)?.value;
+      const hour = parseInt(get('hour'), 10);
+      const minute = parseInt(get('minute'), 10);
+      const weekday = get('weekday');
+
+      clockEl.textContent = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
+      const minutesNow = hour * 60 + minute;
+      const todayRange = HOURS[weekday];
+
+      if (todayRange && minutesNow >= todayRange[0] * 60 && minutesNow < todayRange[1] * 60) {
+        badgeEl.textContent = `Open Now · Closes ${formatHour(todayRange[1])}`;
+        statusEl.classList.add('is-open');
+        statusEl.classList.remove('is-closed');
+        return;
+      }
+
+      statusEl.classList.add('is-closed');
+      statusEl.classList.remove('is-open');
+      const dayIdx = DAY_ORDER.indexOf(weekday);
+      for (let i = 0; i < 8; i++) {
+        const checkDay = DAY_ORDER[(dayIdx + i) % 7];
+        const range = HOURS[checkDay];
+        if (!range) continue;
+        if (i === 0 && minutesNow < range[0] * 60) {
+          badgeEl.textContent = `Closed · Opens Today ${formatHour(range[0])}`;
+        } else if (i > 0) {
+          badgeEl.textContent = `Closed · Opens ${checkDay} ${formatHour(range[0])}`;
+        } else {
+          continue;
+        }
+        break;
+      }
+    };
+
+    update();
+    setInterval(update, 30000);
+  })();
+
+  /* ─── SURPRISE ME SPINNER ─── */
+  (function initSurprise() {
+    const widget = document.getElementById('surprise-widget');
+    const overlay = document.getElementById('surprise-overlay');
+    const panel = document.getElementById('surprise-panel');
+    const closeBtn = document.getElementById('surprise-close');
+    const body = document.getElementById('surprise-body');
+    const openBtn = document.getElementById('surprise-me-btn');
+    if (!widget || !panel || !body || !openBtn) return;
+
+    const ITEM_IMAGES = {
+      beef: 'assets/images/suya-closeup.webp',
+      lamb: 'assets/images/suya-plate.webp',
+      'chicken-chopped': 'assets/images/suya-wide.webp',
+      'chicken-skewers': 'assets/images/suya-skewers-grill.webp',
+      plantain: 'assets/images/grilled-plantain.webp',
+    };
+
+    let spinTimer = null;
+
+    const renderReel = () => {
+      body.innerHTML = `
+        <span class="surprise-eyebrow">Spinning The Grill…</span>
+        <div class="surprise-reel is-spinning" id="surprise-reel">${MENU_ITEMS[0].name}</div>
+      `;
+    };
+
+    const renderResult = item => {
+      const img = ITEM_IMAGES[item.id];
+      body.innerHTML = `
+        <span class="surprise-eyebrow">Today's Pick</span>
+        ${img ? `<div class="surprise-result-photo"><img src="${img}" alt="${item.name}" /></div>` : ''}
+        <div class="surprise-reel">${item.name}</div>
+        <div class="surprise-result-price">${item.priceLabel}</div>
+        <div class="surprise-result-actions">
+          <button type="button" class="btn btn-gold" data-add-item="${item.id}"><svg width="14" height="14"><use href="#icon-basket"/></svg>Add To Basket</button>
+          <button type="button" class="btn btn-outline" data-view-item="${item.id}">View In Menu</button>
+        </div>
+      `;
+    };
+
+    const closeSurprise = () => {
+      widget.classList.remove('is-open');
+      panel.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; }
+    };
+
+    const spin = () => {
+      renderReel();
+      const reelEl = document.getElementById('surprise-reel');
+      const winner = MENU_ITEMS[Math.floor(Math.random() * MENU_ITEMS.length)];
+      if (prefersReducedMotion) {
+        renderResult(winner);
+        return;
+      }
+      let i = 0;
+      const totalTicks = 14;
+      let delay = 90;
+      const tick = () => {
+        reelEl.textContent = MENU_ITEMS[i % MENU_ITEMS.length].name;
+        i++;
+        if (i < totalTicks) {
+          delay += 14;
+          spinTimer = setTimeout(tick, delay);
+        } else {
+          renderResult(winner);
+        }
+      };
+      tick();
+    };
+
+    openBtn.addEventListener('click', () => {
+      widget.classList.add('is-open');
+      panel.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      spin();
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeSurprise);
+    if (overlay) overlay.addEventListener('click', closeSurprise);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && widget.classList.contains('is-open')) closeSurprise();
+    });
   })();
 
   /* ─── CHAT ASSISTANT ─── */

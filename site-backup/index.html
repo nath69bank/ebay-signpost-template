@@ -184,7 +184,7 @@
 <link rel="preload" href="assets/fonts/baloo2-variable.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/nunitosans-variable.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/images/suya-wide.webp" as="image" type="image/webp" fetchpriority="high" />
-<link rel="stylesheet" href="assets/styles.css?v=14" />
+<link rel="stylesheet" href="assets/styles.css?v=15" />
 </head>
 <body>
 
@@ -294,6 +294,7 @@
 
       <div class="hero-content">
         <span class="hero-eyebrow"><span class="dot"></span> Birmingham's Suya Specialists · Order Online</span>
+        <p class="hero-live-status" id="hero-live-status" aria-live="polite"><span class="live-dot" aria-hidden="true"></span> BIRMINGHAM · <span id="live-clock">--:--</span> · <span id="live-open-badge">Checking hours…</span></p>
         <h1 class="hero-title">
           <span class="line">Suya That Makes</span>
           <span class="line line--gold">Your Tastebuds</span>
@@ -342,6 +343,81 @@
       <div class="usp-item"><span class="icon"><svg width="22" height="22"><use href="#icon-users"/></svg></span><span>Party Platters Available</span></div>
     </div>
   </div>
+
+  <!-- ═══════════════ BESTSELLERS + PICK A PATH ═══════════════ -->
+  <section class="section bestsellers-section" id="bestsellers">
+    <div class="container">
+      <span class="eyebrow reveal">Crowd Favourites</span>
+      <h2 class="section-title reveal">What's Turning Heads</h2>
+      <p class="section-sub reveal">The four everyone ends up ordering. Tap View to jump straight to it on the menu, or Add to send it to your basket now.</p>
+
+      <div class="bestseller-grid">
+        <article class="bestseller-card reveal" data-view-item="beef">
+          <div class="bestseller-photo"><img src="assets/images/suya-closeup.webp" alt="Beef Suya, hand-rolled in yaji spice and grilled" loading="lazy" /></div>
+          <span class="bestseller-badge">Most Popular</span>
+          <div class="bestseller-info">
+            <span class="bestseller-tagline">Smoke. Char. Repeat.</span>
+            <h3>Beef Suya</h3>
+            <div class="bestseller-price-row">
+              <strong>£12.00</strong>
+              <button type="button" class="btn btn-sm btn-gold" data-add-item="beef">Add</button>
+            </div>
+            <button type="button" class="bestseller-view" data-view-item="beef">View In Menu <svg width="14" height="14"><use href="#icon-arrow"/></svg></button>
+          </div>
+        </article>
+
+        <article class="bestseller-card reveal reveal-d1" data-view-item="chicken-skewers">
+          <div class="bestseller-photo"><img src="assets/images/suya-skewers-grill.webp" alt="Chicken suya skewers fresh off the grill" loading="lazy" /></div>
+          <div class="bestseller-info">
+            <span class="bestseller-tagline">Built For Sharing.</span>
+            <h3>Chicken Skewers</h3>
+            <div class="bestseller-price-row">
+              <strong>5 for £10.00</strong>
+              <button type="button" class="btn btn-sm btn-gold" data-add-item="chicken-skewers">Add</button>
+            </div>
+            <button type="button" class="bestseller-view" data-view-item="chicken-skewers">View In Menu <svg width="14" height="14"><use href="#icon-arrow"/></svg></button>
+          </div>
+        </article>
+
+        <article class="bestseller-card reveal reveal-d2" data-view-item="lamb">
+          <div class="bestseller-photo"><img src="assets/images/suya-plate.webp" alt="Suya skewers with onion and tomato on flatbread" loading="lazy" /></div>
+          <div class="bestseller-info">
+            <span class="bestseller-tagline">Rich. Smoky. Gone.</span>
+            <h3>Lamb</h3>
+            <div class="bestseller-price-row">
+              <strong>£10.00</strong>
+              <button type="button" class="btn btn-sm btn-gold" data-add-item="lamb">Add</button>
+            </div>
+            <button type="button" class="bestseller-view" data-view-item="lamb">View In Menu <svg width="14" height="14"><use href="#icon-arrow"/></svg></button>
+          </div>
+        </article>
+
+        <article class="bestseller-card reveal reveal-d3" data-view-item="plantain">
+          <div class="bestseller-photo"><img src="assets/images/grilled-plantain.webp" alt="Sweet plantain charring on the open grill" loading="lazy" /></div>
+          <div class="bestseller-info">
+            <span class="bestseller-tagline">Sweet Heat Cool-Down.</span>
+            <h3>Plantain</h3>
+            <div class="bestseller-price-row">
+              <strong>£2.50</strong>
+              <button type="button" class="btn btn-sm btn-gold" data-add-item="plantain">Add</button>
+            </div>
+            <button type="button" class="bestseller-view" data-view-item="plantain">View In Menu <svg width="14" height="14"><use href="#icon-arrow"/></svg></button>
+          </div>
+        </article>
+      </div>
+
+      <div class="pick-a-path reveal">
+        <a href="#menu" class="path-card path-card--menu">
+          <span class="path-kicker">Know What You Want?</span>
+          <span class="path-title">Browse The Full Menu <svg width="18" height="18"><use href="#icon-arrow"/></svg></span>
+        </a>
+        <button type="button" class="path-card path-card--surprise" id="surprise-me-btn">
+          <span class="path-kicker">Can't Decide?</span>
+          <span class="path-title">Surprise Me <svg width="18" height="18" class="icon-flicker"><use href="#icon-flame"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- ═══════════════ HOW TO ORDER ═══════════════ -->
   <section class="section how-section" id="how">
@@ -418,9 +494,18 @@
         <a href="https://wa.me/447863337662?text=Hi%21%20I%27d%20like%20to%20see%20the%20full%20menu%20and%20place%20an%20order%20please." target="_blank" rel="noopener noreferrer" class="btn btn-outline reveal">Order Via WhatsApp</a>
       </div>
 
-      <div class="menu-showcase menu-showcase--even">
-        <div class="menu-card menu-card--third menu-card--beef reveal" data-item-id="beef">
+      <div class="menu-filter-chips reveal" role="group" aria-label="Filter the menu by category">
+        <button type="button" class="menu-chip is-active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="menu-chip" data-filter="beef" aria-pressed="false">Beef</button>
+        <button type="button" class="menu-chip" data-filter="lamb" aria-pressed="false">Lamb</button>
+        <button type="button" class="menu-chip" data-filter="chicken" aria-pressed="false">Chicken</button>
+        <button type="button" class="menu-chip" data-filter="sides" aria-pressed="false">Sides</button>
+      </div>
+
+      <div class="menu-showcase menu-showcase--even" id="menu-showcase">
+        <div class="menu-card menu-card--third menu-card--beef reveal" data-item-id="beef" data-category="beef">
           <div class="menu-card-bg" aria-hidden="true"></div>
+          <span class="menu-card-badge">Popular</span>
           <div class="menu-card-content">
             <span class="menu-card-icon"><svg width="22" height="22"><use href="#icon-skewer"/></svg></span>
             <span class="menu-card-tag">Signature</span>
@@ -434,7 +519,7 @@
           </div>
         </div>
 
-        <div class="menu-card menu-card--third menu-card--lamb reveal reveal-d1" data-item-id="lamb">
+        <div class="menu-card menu-card--third menu-card--lamb reveal reveal-d1" data-item-id="lamb" data-category="lamb">
           <div class="menu-card-bg" aria-hidden="true"></div>
           <div class="menu-card-content">
             <span class="menu-card-icon"><svg width="22" height="22"><use href="#icon-herb"/></svg></span>
@@ -449,7 +534,7 @@
           </div>
         </div>
 
-        <div class="menu-card menu-card--third menu-card--chicken reveal reveal-d2" data-item-id="chicken-chopped">
+        <div class="menu-card menu-card--third menu-card--chicken reveal reveal-d2" data-item-id="chicken-chopped" data-category="chicken">
           <div class="menu-card-bg" aria-hidden="true"></div>
           <div class="menu-card-content">
             <span class="menu-card-icon"><svg width="22" height="22"><use href="#icon-drumstick"/></svg></span>
@@ -464,7 +549,7 @@
           </div>
         </div>
 
-        <div class="menu-card menu-card--third menu-card--party reveal reveal-d3" data-item-id="chicken-skewers">
+        <div class="menu-card menu-card--third menu-card--party reveal reveal-d3" data-item-id="chicken-skewers" data-category="chicken">
           <div class="menu-card-bg" aria-hidden="true"></div>
           <div class="menu-card-content">
             <span class="menu-card-icon"><svg width="22" height="22"><use href="#icon-users"/></svg></span>
@@ -479,7 +564,7 @@
           </div>
         </div>
 
-        <div class="menu-card menu-card--third menu-card--spicy reveal reveal-d4" data-item-id="plantain">
+        <div class="menu-card menu-card--third menu-card--spicy reveal reveal-d4" data-item-id="plantain" data-category="sides">
           <div class="menu-card-bg" aria-hidden="true"></div>
           <div class="menu-card-content">
             <span class="menu-card-icon"><svg width="22" height="22"><use href="#icon-herb"/></svg></span>
@@ -909,6 +994,20 @@
   </div>
 </div>
 
-<script src="assets/script.js?v=14" defer></script>
+<!-- ═══════════════ SURPRISE ME SPINNER ═══════════════ -->
+<div id="surprise-widget">
+  <div class="surprise-overlay" id="surprise-overlay"></div>
+  <div id="surprise-panel" role="dialog" aria-label="Surprise me" aria-hidden="true">
+    <button type="button" id="surprise-close" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="surprise-body" id="surprise-body">
+      <span class="surprise-eyebrow">Spinning The Grill…</span>
+      <div class="surprise-reel" id="surprise-reel">Beef Suya</div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/script.js?v=15" defer></script>
 </body>
 </html>
